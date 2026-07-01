@@ -4,7 +4,7 @@ import { loadEnv } from './env.ts';
 import { createOpenAiClient } from './model/llm.ts';
 import { createTools } from './tools/registry.ts';
 import { Agent } from './agent/agent.ts';
-import { HELP, parseCli, renderEvent } from './cli.ts';
+import { HELP, parseCli, renderBanner, renderEvent, sessionPrompt } from './cli.ts';
 import type { ChatMessage } from './types.ts';
 
 loadEnv();
@@ -64,8 +64,14 @@ function handleCommand(line: string): boolean {
 }
 
 async function main(): Promise<void> {
-  console.log('finSight — research agent. Not investment advice.');
-  console.log(`Model ${model}. Tools: ${tools.map((tool) => tool.name).join(', ') || 'none'}.`);
+  const color = process.stdout.isTTY === true && process.env.NO_COLOR === undefined;
+  console.log(
+    `\n${renderBanner({
+      model,
+      tools: tools.map((tool) => tool.name),
+      color,
+    })}\n`,
+  );
 
   if (options.query) {
     await ask(options.query);
@@ -75,7 +81,7 @@ async function main(): Promise<void> {
   const rl = readline.createInterface({ input, output });
   try {
     while (true) {
-      const line = (await rl.question('\n> ')).trim();
+      const line = (await rl.question(sessionPrompt(color))).trim();
       if (!line) continue;
       if (line.startsWith('/')) {
         if (line === '/quit' || line === '/exit') break;

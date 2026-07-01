@@ -1,7 +1,41 @@
 import type { AgentEvent } from './types.ts';
 
-const dim = (text: string) => `\x1b[2m${text}\x1b[0m`;
-const accent = (text: string) => `\x1b[36m${text}\x1b[0m`;
+const RESET = '\x1b[0m';
+const BRASS = '\x1b[38;2;201;162;79m';
+const RULE = '\x1b[38;2;120;96;48m';
+const MIST = '\x1b[38;2;196;188;172m';
+
+const dim = (text: string) => `\x1b[2m${text}${RESET}`;
+const accent = (text: string) => `\x1b[36m${text}${RESET}`;
+
+const WORDMARK = [
+  '  __  _         ____   _         _     _',
+  ' / _|(_) _ __  / ___| (_)  __ _ | |__  | |_',
+  "| |_ | || '_ \\ \\___ \\ | | / _` || '_ \\ | __|",
+  '|  _|| || | | | ___) || || (_| || | | || |_',
+  '|_|  |_||_| |_||____/ |_| \\__,_||_| |_| \\__|',
+  '                          |___/',
+];
+
+export const BANNER_DESCRIPTION =
+  'Financial research in the terminal. Not investment advice.';
+
+export function renderBanner(input: { model: string; tools: string[]; color?: boolean }): string {
+  const paint = (open: string, text: string) => (input.color ? `${open}${text}${RESET}` : text);
+  const name = WORDMARK.map((line) => paint(BRASS, line)).join('\n');
+  const width = Math.max(...WORDMARK.map((line) => line.length));
+  const tools = input.tools.length > 0 ? input.tools.join(' · ') : 'none';
+  return [
+    name,
+    paint(RULE, '─'.repeat(width)),
+    paint(MIST, BANNER_DESCRIPTION),
+    paint('\x1b[2m', `${input.model}  ·  ${tools}`),
+  ].join('\n');
+}
+
+export function sessionPrompt(color: boolean): string {
+  return color ? `${BRASS} › ${RESET}` : ' › ';
+}
 
 export interface CliOptions {
   help: boolean;

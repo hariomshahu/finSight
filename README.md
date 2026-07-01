@@ -4,6 +4,8 @@ finSight is a terminal agent for financial research. You ask a question, it call
 
 It is for learning and research. It is not investment, tax, or legal advice, and it can be wrong or out of date.
 
+![finSight terminal session](docs/terminal.jpg)
+
 ## How a question is answered
 
 The CLI sends your question to the agent with recent turns from the same session. The agent calls the model with tools bound. Tool calls run, and each result is appended to the conversation and written to a scratchpad. A model turn with no tool calls is the answer. The loop stops after 10 steps. If it hits that limit, one last call runs with tools turned off and answers from the results already gathered.
